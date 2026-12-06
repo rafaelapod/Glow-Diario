@@ -184,6 +184,10 @@ nav.tabs button[aria-selected="true"]{background:var(--grad); color:#fff; box-sh
 .topo{display:flex; align-items:flex-end; justify-content:space-between; gap:12px; margin-bottom:22px}
 .topo .sub{color:var(--ink-2); font-size:14px; margin:6px 0 0}
 .avatar{width:46px; height:46px; border-radius:50%; background:var(--grad); flex:none; display:flex; align-items:center; justify-content:center; color:#fff; font-family:"Cormorant Garamond",Georgia,serif; font-size:20px; font-weight:600; box-shadow:0 10px 20px -12px rgba(201,127,160,.9)}
+.sequencia{display:flex; align-items:center; gap:16px}
+.sequencia .chama{width:56px; height:56px; border-radius:50%; background:var(--grad); display:flex; align-items:center; justify-content:center; flex:none; box-shadow:0 12px 24px -14px rgba(201,127,160,.9)}
+.sequencia .numero{font-family:"Cormorant Garamond",Georgia,serif; font-size:38px; font-weight:600; line-height:1}
+.sequencia .numero small{font-family:"Inter",sans-serif; font-size:13px; font-weight:500; color:var(--ink-2)}
 </style>
 
 </head>
@@ -231,6 +235,19 @@ nav.tabs button[aria-selected="true"]{background:var(--grad); color:#fff; box-sh
           <p id="dia-msg"></p>
         </div>
       </div>
+    </div>
+
+    <div class="card" id="card-sequencia">
+      <div class="sequencia">
+        <div class="chama" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M12 2c1 3.5 4.5 5.5 4.5 10a4.5 4.5 0 0 1-9 0c0-2 1-3.2 1.8-4.2C9.8 9.3 11 10 12 11c0-2-.5-4.5 0-9z" fill="#fff"/></svg></div>
+        <div>
+          <p class="kicker" style="margin:0">Sequência de cuidado</p>
+          <div class="numero"><span id="seq-num">0</span> <small>dias</small></div>
+          <p id="seq-msg" class="muted" style="margin:2px 0 0"></p>
+        </div>
+      </div>
+      <p class="muted" id="seq-melhor" style="margin:14px 0 0; font-size:12.5px"></p>
+      <p class="muted" id="seq-marco" style="margin:4px 0 0; font-size:12.5px"></p>
     </div>
 
     <div class="card">
@@ -767,6 +784,7 @@ nav.tabs button[aria-selected="true"]{background:var(--grad); color:#fff; box-sh
     var k = iso(hojeDate());
     S.checks[k] = S.checks[k] || {manha:{}, noite:{}};
     S.checks[k][el.getAttribute('data-turno')][el.getAttribute('data-id')] = el.checked;
+    if(el.checked) marcarDiaCuidado();
     salvar();
     renderHoje();
   });
@@ -902,6 +920,7 @@ nav.tabs button[aria-selected="true"]{background:var(--grad); color:#fff; box-sh
     document.getElementById('reg-erro').hidden = true;
     if(obs) reg.obs = obs;
     S.registros[k] = reg;
+    marcarDiaCuidado();
     salvar(); renderResumo();
     toast('Registro de hoje salvo');
   });
@@ -1264,6 +1283,49 @@ nav.tabs button[aria-selected="true"]{background:var(--grad); color:#fff; box-sh
   }
   setInterval(verificarLembretes, 30000);
 
+  /* Sequência de dias cuidados */
+  function marcarDiaCuidado(){
+    S.diasCuidados = S.diasCuidados || {};
+    S.diasCuidados[iso(hojeDate())] = true;
+    salvar(); renderSequencia();
+  }
+
+  function calcularSequencia(){
+    var d = S.diasCuidados || {};
+    var cursor = hojeDate();
+    if(!d[iso(cursor)]) cursor.setDate(cursor.getDate() - 1); // hoje ainda não marcado: a sequência segue de ontem
+    var n = 0;
+    while(d[iso(cursor)]){ n++; cursor.setDate(cursor.getDate() - 1); }
+    return n;
+  }
+
+  function melhorSequencia(){
+    var chaves = Object.keys(S.diasCuidados || {}).sort();
+    var melhor = 0, atual = 0, anterior = null;
+    chaves.forEach(function(k){
+      var dt = parseIso(k);
+      if(anterior && diasEntre(anterior, dt) === 1) atual++; else atual = 1;
+      if(atual > melhor) melhor = atual;
+      anterior = dt;
+    });
+    return melhor;
+  }
+
+  function renderSequencia(){
+    var n = calcularSequencia();
+    var m = melhorSequencia();
+    document.getElementById('seq-num').textContent = n;
+    var msg;
+    if(n === 0) msg = 'Comece hoje. Um passo já conta.';
+    else if(n < 3) msg = 'Boa! Cada dia fortalece o hábito.';
+    else if(n < 7) msg = n + ' dias seguidos. Sua pele agradece.';
+    else msg = n + ' dias seguidos. Você está no ritmo!';
+    document.getElementById('seq-msg').textContent = msg;
+    document.getElementById('seq-melhor').textContent = m > 0 ? 'Melhor sequência: ' + m + (m === 1 ? ' dia' : ' dias') : '';
+    var prox = [7, 14, 30].filter(function(x){ return x > n; })[0];
+    document.getElementById('seq-marco').textContent = prox ? 'Próxima conquista: ' + prox + ' dias seguidos' : 'Você já alcançou todas as conquistas.';
+  }
+
   /* Aviso de calor pela localização */
   var LIMITE_TEMP = 30, LIMITE_UV = 7;
   var CLIMA_URL = 'https://api.open-meteo.com/v1/forecast';
@@ -1382,6 +1444,7 @@ nav.tabs button[aria-selected="true"]{background:var(--grad); color:#fff; box-sh
   renderCiclo();
   renderGuia();
   renderProdutos();
+  renderSequencia();
   iniciarCalor();
   mostrarApoio();
   fraseDoDia();

@@ -1,0 +1,1394 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Monte sua rotina de skincare, acompanhe sua pele no ciclo e receba lembretes gentis.">
+<meta name="theme-color" content="#E8A3B8">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Minha Pele">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Inter:wght@400;500;600;700&display=swap">
+<title>Minha Pele</title>
+<style>
+/* Layout: coluna de celular com identidade premium. Tipografia serifada para títulos, sans para o texto.
+   Paleta: papel quente, rosa e malva em degradê, ameixa escura para o texto. */
+:root{
+  --paper:#FBF7F5; --card:#FFFFFF; --ink:#2E2028; --ink-2:#6E5A65; --muted:#A8959E; --line:#F0E7EB;
+  --rose:#E8A3B8; --rose-2:#C97FA0; --plum:#6E4A66;
+  --grad:linear-gradient(135deg,#F4BCCB 0%,#D9A4CB 55%,#BBA8E2 100%);
+  --grad-soft:linear-gradient(135deg,#FCE9EF 0%,#F1E7F8 100%);
+  --ph-menstrual:#F7C9D6; --ph-folicular:#E9E0FA; --ph-ovulacao:#FFE3CF; --ph-lutea:#DDF3EA;
+  --shadow:0 1px 2px rgba(46,32,40,.04), 0 14px 34px -20px rgba(110,74,102,.38);
+  --radius:24px;
+  color-scheme: light;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; color:var(--ink); min-height:100%;
+  background:
+    radial-gradient(900px 480px at 0% -8%, #FCE3EC 0%, transparent 60%),
+    radial-gradient(800px 460px at 110% 4%, #EEE6FA 0%, transparent 55%),
+    var(--paper);
+  font-family:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  font-size:15px; line-height:1.55; -webkit-font-smoothing:antialiased;
+  padding-block:22px 128px;
+  padding-left:max(20px, env(safe-area-inset-left,0px));
+  padding-right:max(20px, env(safe-area-inset-right,0px));
+}
+h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif; font-weight:600; margin:0; text-wrap:balance; letter-spacing:-.005em; line-height:1.1}
+h1{font-size:44px}
+h1 em{font-style:italic; background:var(--grad); -webkit-background-clip:text; background-clip:text; color:transparent; padding-right:.04em}
+h2{font-size:26px; margin-bottom:12px}
+h3{font-size:20px; margin-bottom:6px}
+p{margin:0 0 8px}
+.kicker{font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:.16em; color:var(--rose-2); margin:0 0 8px}
+.card{background:var(--card); border-radius:var(--radius); padding:22px; margin-bottom:16px; box-shadow:var(--shadow)}
+.card.soft{background:var(--grad-soft); box-shadow:none}
+.row{display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap}
+.muted{color:var(--muted); font-size:13px}
+.num{font-variant-numeric:tabular-nums; font-size:13px; color:var(--ink-2); font-weight:600}
+ul{list-style:none; margin:0; padding:0}
+
+/* Hero com progresso */
+.hero-card{background:var(--grad); color:#fff; box-shadow:0 20px 40px -22px rgba(201,127,160,.7); position:relative; overflow:hidden}
+.hero-card::after{content:""; position:absolute; right:-60px; top:-60px; width:200px; height:200px; border-radius:50%; background:rgba(255,255,255,.18)}
+.hero{display:flex; align-items:center; gap:20px; position:relative; z-index:1}
+.ring{width:118px; height:118px; flex:none}
+.ring .trilho{stroke:rgba(255,255,255,.35)}
+.ring .prog{stroke:#fff; transition:stroke-dashoffset .6s cubic-bezier(.2,.7,.2,1)}
+.ring text{font-family:"Cormorant Garamond",Georgia,serif; font-weight:600; fill:#fff}
+.hero .texto{min-width:0}
+.hero h2{color:#fff; font-size:24px; margin:0 0 6px}
+.hero p{color:rgba(255,255,255,.92); margin:0; font-size:14px}
+@media (prefers-reduced-motion: reduce){ .ring .prog{transition:none} }
+
+/* Checklist */
+.step{display:flex; gap:14px; align-items:flex-start; padding:14px 0; border-top:1px solid var(--line)}
+.step:first-child{border-top:0; padding-top:2px}
+.step input{margin-top:4px; width:22px; height:22px; accent-color:var(--rose-2); flex:none; cursor:pointer}
+.step label{cursor:pointer; min-width:0}
+.step .tipo{font-size:10.5px; text-transform:uppercase; letter-spacing:.14em; color:var(--rose-2); font-weight:600}
+.step .nome{font-weight:600; color:var(--ink)}
+.step .como{font-size:13px; color:var(--ink-2); margin-top:2px}
+.step.feito .nome{text-decoration:line-through; text-decoration-color:var(--rose); color:var(--muted)}
+.step.feito .tipo{color:var(--muted)}
+.empty{color:var(--muted); margin:0; font-size:14px}
+.dica-txt{font-family:"Cormorant Garamond",Georgia,serif; font-size:21px; line-height:1.35; color:var(--plum); font-style:italic; margin:0}
+
+/* Botões */
+button{font:inherit; cursor:pointer; transition:transform .15s ease, box-shadow .2s ease, background .2s ease}
+button:active{transform:scale(.98)}
+.btn{background:var(--grad); color:#fff; border:0; border-radius:999px; padding:12px 22px; font-weight:600; letter-spacing:.01em; box-shadow:0 10px 20px -12px rgba(201,127,160,.9)}
+.btn.suave{background:#fff; color:var(--plum); border:1px solid var(--line); box-shadow:none}
+.btn.fantasma{background:transparent; color:var(--ink-2); border:1px solid var(--line); box-shadow:none}
+.btn.pequeno{padding:8px 14px; font-size:13px}
+.btn.perigo{background:transparent; color:#B85C7D; border:1px solid #F0C6D5; padding:8px 14px; border-radius:999px; font-size:13px; box-shadow:none}
+.btn.perigo.armado{background:#B85C7D; color:#fff; border-color:transparent}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--rose-2); outline-offset:3px}
+
+/* Campos */
+input[type=text],input[type=date],input[type=number],select,textarea{
+  font:inherit; color:var(--ink); background:#FFFCFD; border:1px solid var(--line); border-radius:16px; padding:12px 14px; width:100%; transition:border-color .2s ease, box-shadow .2s ease}
+input:focus,select:focus,textarea:focus{border-color:var(--rose); box-shadow:0 0 0 4px rgba(232,163,184,.18); outline:none}
+select{width:auto; max-width:100%; appearance:none; background-image:linear-gradient(45deg,transparent 50%,var(--rose-2) 50%),linear-gradient(135deg,var(--rose-2) 50%,transparent 50%); background-position:calc(100% - 16px) 55%, calc(100% - 11px) 55%; background-size:5px 5px,5px 5px; background-repeat:no-repeat; padding-right:32px}
+.campo{display:block; margin-bottom:16px; font-weight:600; font-size:14px; color:var(--ink)}
+.campo small{display:block; font-weight:400; color:var(--muted); margin-top:3px; font-size:12.5px}
+.chips{display:flex; flex-wrap:wrap; gap:8px}
+.chip{display:inline-flex; align-items:center; gap:6px; border:1px solid var(--line); background:#fff; border-radius:999px; padding:8px 14px; font-size:13px; color:var(--ink-2); cursor:pointer; user-select:none; transition:all .2s ease}
+.chip input{position:absolute; opacity:0; pointer-events:none}
+.chip.on{background:var(--grad-soft); border-color:#F0CCDA; color:var(--plum); font-weight:600}
+.acoes{display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap; margin-top:10px}
+fieldset{border:0; padding:0; margin:0 0 16px; min-width:0}
+legend{font-weight:600; font-size:14px; margin-bottom:10px; padding:0; color:var(--ink)}
+
+/* Calendário */
+.mes-nav{display:flex; align-items:center; justify-content:space-between; margin-bottom:14px}
+.mes-nav h2{font-size:24px; margin:0; text-transform:capitalize}
+.mes-nav button{background:#fff; color:var(--plum); border:1px solid var(--line); border-radius:999px; width:38px; height:38px; font-size:20px; line-height:1; box-shadow:none}
+.grade{display:grid; grid-template-columns:repeat(7,1fr); gap:6px}
+.dsem{font-size:10.5px; text-align:center; color:var(--muted); text-transform:uppercase; letter-spacing:.08em; font-weight:600; padding-bottom:4px}
+.dia{aspect-ratio:1/1; max-width:100%; border:0; border-radius:14px; font:inherit; font-size:13px; font-variant-numeric:tabular-nums; color:var(--ink); background:transparent; display:flex; align-items:center; justify-content:center; position:relative; padding:0}
+.dia.vazio{visibility:hidden}
+.dia.menstrual{background:var(--ph-menstrual)}
+.dia.folicular{background:var(--ph-folicular)}
+.dia.ovulacao{background:var(--ph-ovulacao)}
+.dia.lutea{background:var(--ph-lutea)}
+.dia.hoje{box-shadow:0 0 0 2px #fff, 0 0 0 4px var(--plum); font-weight:700}
+.legenda{display:flex; flex-wrap:wrap; gap:8px 16px; margin-top:16px; font-size:12px; color:var(--ink-2)}
+.legenda span::before{content:""; display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:6px; vertical-align:-1px}
+.legenda .l-menstrual::before{background:var(--ph-menstrual)}
+.legenda .l-folicular::before{background:var(--ph-folicular)}
+.legenda .l-ovulacao::before{background:var(--ph-ovulacao)}
+.legenda .l-lutea::before{background:var(--ph-lutea)}
+.fase-hoje{border-radius:20px; padding:18px}
+.fase-hoje.menstrual{background:var(--ph-menstrual)}
+.fase-hoje.folicular{background:var(--ph-folicular)}
+.fase-hoje.ovulacao{background:var(--ph-ovulacao)}
+.fase-hoje.lutea{background:var(--ph-lutea)}
+.fase-hoje h3{font-size:24px}
+
+/* Diário da pele */
+.opc{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px}
+.opc label{display:inline-flex; align-items:center; border:1px solid var(--line); background:#fff; border-radius:999px; padding:8px 14px; font-size:13px; color:var(--ink-2); cursor:pointer; transition:all .2s ease}
+.opc label.on{background:var(--grad-soft); border-color:#F0CCDA; color:var(--plum); font-weight:600}
+.opc input{position:absolute; opacity:0; pointer-events:none}
+.campo-rotulo{display:block; font-weight:600; font-size:14px; margin-bottom:8px}
+.fase-linha{display:flex; gap:14px; align-items:flex-start; padding:14px 0; border-top:1px solid var(--line)}
+.fase-linha:first-child{border-top:0; padding-top:0}
+.fase-linha .bolinha{width:14px; height:14px; border-radius:50%; flex:none; margin-top:5px; box-shadow:inset 0 0 0 1px rgba(0,0,0,.04)}
+.fase-linha .det{font-size:14px; min-width:0}
+.fase-linha .det strong{font-family:"Cormorant Garamond",Georgia,serif; font-size:19px; font-weight:600}
+.fase-linha .det .muted{font-size:12px}
+
+/* Guia */
+.bloco-zona{background:var(--grad); color:#fff; border-radius:20px; padding:20px; margin-bottom:16px}
+.bloco-zona h3{color:#fff}
+.bloco-zona p{color:rgba(255,255,255,.92); margin:0}
+.passo-n{display:flex; gap:14px; align-items:flex-start; margin-top:16px}
+.passo-n b{flex:none; width:30px; height:30px; border-radius:50%; background:var(--grad-soft); color:var(--plum); display:flex; align-items:center; justify-content:center; font-family:"Cormorant Garamond",Georgia,serif; font-size:17px; font-weight:600}
+.sugestao{border-top:1px solid var(--line); padding:18px 0}
+.sugestao:first-child{border-top:0; padding-top:4px}
+.sugestao .procure{font-size:13px; color:var(--ink-2); margin:4px 0 12px}
+.tag{display:inline-block; font-size:10.5px; text-transform:uppercase; letter-spacing:.1em; background:#E7F5EE; color:#3E7A5C; border-radius:999px; padding:3px 10px; margin-right:8px; font-weight:600}
+.aviso-suave{font-size:12.5px; color:var(--ink-2); background:var(--paper); border-radius:16px; padding:14px 16px; margin-top:14px; border:1px solid var(--line)}
+.aviso{background:#FFF1EC; color:#9A4E3A; border-radius:16px; padding:11px 14px; font-size:13px; margin:0 0 12px}
+
+/* Produtos */
+details{border-top:1px solid var(--line); padding:16px 0}
+details:first-child{border-top:0; padding-top:4px}
+summary{cursor:pointer; list-style:none; display:flex; justify-content:space-between; gap:12px; align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary .meta{font-size:11px; color:var(--plum); text-align:right; flex:none; background:var(--grad-soft); border-radius:999px; padding:4px 10px; font-weight:600; white-space:nowrap}
+summary .marca{font-size:10.5px; text-transform:uppercase; letter-spacing:.12em; color:var(--rose-2); font-weight:600}
+summary strong{font-family:"Cormorant Garamond",Georgia,serif; font-size:20px; font-weight:600}
+.detalhe{margin-top:12px; font-size:14px}
+.detalhe .como-box{background:var(--paper); border:1px solid var(--line); border-radius:16px; padding:12px 14px; white-space:pre-wrap; color:var(--ink-2)}
+.exemplo{font-size:10px; background:var(--grad-soft); color:var(--plum); border-radius:999px; padding:2px 8px; margin-left:8px; vertical-align:middle; font-weight:600; letter-spacing:.04em}
+.toast{position:fixed; left:50%; transform:translateX(-50%); bottom:104px; background:var(--ink); color:#fff; border-radius:999px; padding:10px 18px; font-size:13.5px; opacity:0; transition:opacity .25s; pointer-events:none; white-space:nowrap; box-shadow:0 10px 30px -10px rgba(46,32,40,.5)}
+.toast.on{opacity:1}
+@media (prefers-reduced-motion: reduce){ .toast{transition:none} button{transition:none} }
+
+/* Navegação: pílula flutuante */
+nav.tabs{position:fixed; left:0; right:0; bottom:0; display:flex; justify-content:center;
+  padding-bottom:calc(env(safe-area-inset-bottom,0px) + 14px);
+  padding-left:max(14px, env(safe-area-inset-left,0px)); padding-right:max(14px, env(safe-area-inset-right,0px)); pointer-events:none}
+nav.tabs .pilula{pointer-events:auto; display:flex; width:100%; max-width:420px; background:rgba(255,255,255,.88); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
+  border:1px solid var(--line); border-radius:999px; padding:6px; box-shadow:0 16px 36px -18px rgba(110,74,102,.5)}
+nav.tabs button{flex:1; background:transparent; border:0; color:var(--muted); padding:10px 4px; font-size:12.5px; font-weight:600; border-radius:999px; letter-spacing:.01em; box-shadow:none}
+nav.tabs button[aria-selected="true"]{background:var(--grad); color:#fff; box-shadow:0 8px 18px -10px rgba(201,127,160,.95)}
+
+/* Cabeçalho das telas */
+.topo{display:flex; align-items:flex-end; justify-content:space-between; gap:12px; margin-bottom:22px}
+.topo .sub{color:var(--ink-2); font-size:14px; margin:6px 0 0}
+.avatar{width:46px; height:46px; border-radius:50%; background:var(--grad); flex:none; display:flex; align-items:center; justify-content:center; color:#fff; font-family:"Cormorant Garamond",Georgia,serif; font-size:20px; font-weight:600; box-shadow:0 10px 20px -12px rgba(201,127,160,.9)}
+</style>
+
+</head>
+<body>
+<main>
+  <!-- HOJE -->
+  <section id="view-hoje">
+    <div class="topo">
+      <div>
+        <p class="kicker" id="data-hoje"></p>
+        <h1>Minha <em>pele</em></h1>
+        <p class="sub" id="sub-hoje"></p>
+      </div>
+      <div class="avatar" aria-hidden="true">P</div>
+    </div>
+
+    <div id="onboarding" hidden class="card">
+      <p class="kicker">Primeiros passos</p>
+      <h2>Vamos começar sua rotina</h2>
+      <p class="muted" style="margin-bottom:18px">Leva um minuto. Você pode mudar isso depois.</p>
+      <form id="form-perfil" novalidate>
+        <label class="campo" for="p-pele">Como é a sua pele?
+          <select id="p-pele" style="width:100%; margin-top:8px"></select>
+        </label>
+        <fieldset>
+          <legend>O que você quer cuidar?</legend>
+          <div class="chips" id="p-preocupacoes"></div>
+        </fieldset>
+        <div class="acoes">
+          <button class="btn" type="submit">Começar meu dia 1</button>
+        </div>
+      </form>
+    </div>
+
+    <div id="painel-dia" class="card hero-card" hidden>
+      <div class="hero">
+        <svg class="ring" viewBox="0 0 120 120" aria-hidden="true">
+          <circle class="trilho" cx="60" cy="60" r="50" fill="none" stroke-width="10"></circle>
+          <circle class="prog" id="ring-prog" cx="60" cy="60" r="50" fill="none" stroke-width="10" stroke-linecap="round" stroke-dasharray="314.16" stroke-dashoffset="314.16" transform="rotate(-90 60 60)"></circle>
+          <text id="ring-txt" x="60" y="70" text-anchor="middle" font-size="30">0%</text>
+        </svg>
+        <div class="texto">
+          <p style="text-transform:uppercase; letter-spacing:.14em; font-size:11px; font-weight:600; margin-bottom:6px; opacity:.9">Cuidado de hoje</p>
+          <h2 id="dia-num">Dia 1 da sua rotina</h2>
+          <p id="dia-msg"></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row" style="margin-bottom:8px">
+        <h2 style="margin:0">Manhã</h2>
+        <span class="num" id="prog-manha"></span>
+      </div>
+      <ul id="lista-manha"></ul>
+      <p class="empty" id="vazio-manha" hidden>Ainda sem passos para a manhã. Adicione produtos na aba Produtos ou veja sugestões no Guia.</p>
+    </div>
+
+    <div class="card">
+      <div class="row" style="margin-bottom:8px">
+        <h2 style="margin:0">Noite</h2>
+        <span class="num" id="prog-noite"></span>
+      </div>
+      <ul id="lista-noite"></ul>
+      <p class="empty" id="vazio-noite" hidden>Ainda sem passos para a noite. Adicione produtos na aba Produtos.</p>
+    </div>
+
+    <div class="card" id="card-clima">
+      <p class="kicker">Aviso de calor</p>
+      <h2>Dia quente no seu lugar</h2>
+      <p id="clima-txt" class="muted" style="margin-bottom:14px"></p>
+      <div class="row"><button class="btn pequeno" id="btn-clima" type="button">Ativar aviso de calor</button></div>
+      <p class="aviso-suave">Sua localização fica no aparelho e só é usada para pedir a previsão de temperatura e UV do seu lugar ao serviço Open-Meteo.</p>
+    </div>
+
+    <div class="card soft">
+      <p class="kicker">Para hoje</p>
+      <p class="dica-txt" id="frase-txt"></p>
+    </div>
+
+    <div class="card" id="card-lembretes">
+      <p class="kicker">Lembretes gentis</p>
+      <h2>Quando te lembrar?</h2>
+      <div class="row" style="margin-bottom:14px; align-items:flex-end">
+        <label class="campo" style="margin:0">Manhã
+          <input type="time" id="lem-manha" style="margin-top:6px; width:auto">
+        </label>
+        <label class="campo" style="margin:0">Noite
+          <input type="time" id="lem-noite" style="margin-top:6px; width:auto">
+        </label>
+      </div>
+      <div class="row">
+        <button class="btn pequeno" type="button" id="btn-lembretes">Ativar lembretes</button>
+        <span class="muted" id="lem-status"></span>
+      </div>
+      <p class="aviso-suave">São só dois lembretes por dia, nos horários que você escolher. Eles aparecem enquanto o app estiver aberto neste aparelho.</p>
+      <label class="chip" style="margin-top:14px"><input type="checkbox" id="calor-chk"> Hoje está calor ou sol forte</label>
+      <p class="aviso-suave" id="calor-dica" hidden></p>
+    </div>
+
+    <div class="card soft" id="card-dica">
+      <p class="kicker">Dica do dia</p>
+      <p class="dica-txt" id="dica-txt"></p>
+    </div>
+  </section>
+
+  <!-- CICLO -->
+  <section id="view-ciclo" hidden>
+    <div class="topo">
+      <div>
+        <p class="kicker">Calendário</p>
+        <h1>Meu <em>ciclo</em></h1>
+        <p class="sub">A pele muda ao longo do mês. Saber a fase ajuda a escolher o cuidado do dia.</p>
+      </div>
+    </div>
+
+    <div class="card" id="card-ciclo-form">
+      <h2>Seus dados do ciclo</h2>
+      <form id="form-ciclo" novalidate>
+        <label class="campo" for="c-ultimo">Primeiro dia da última menstruação
+          <input type="date" id="c-ultimo" required style="margin-top:8px">
+        </label>
+        <label class="campo" for="c-duracao">Duração do ciclo (dias)
+          <small>Costuma ficar entre 21 e 35 dias. Se não sabe, deixe 28.</small>
+          <input type="number" id="c-duracao" min="21" max="40" value="28" style="margin-top:8px">
+        </label>
+        <label class="campo" for="c-periodo">Dias de menstruação
+          <input type="number" id="c-periodo" min="2" max="10" value="5" style="margin-top:8px">
+        </label>
+        <p class="aviso" id="c-erro" hidden>Preencha a data e valores válidos.</p>
+        <div class="acoes">
+          <button class="btn suave pequeno" type="button" id="btn-cancelar-ciclo" hidden>Cancelar</button>
+          <button class="btn" type="submit">Salvar</button>
+        </div>
+      </form>
+    </div>
+
+    <div id="ciclo-calendario" hidden>
+      <div class="card">
+        <div class="row">
+          <button class="btn pequeno" type="button" id="btn-hoje-menst">Hoje começou a menstruação</button>
+          <button class="btn suave pequeno" type="button" id="btn-editar-ciclo">Editar dados</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="mes-nav">
+          <button type="button" id="mes-ant" aria-label="Mês anterior">‹</button>
+          <h2 id="mes-titulo"></h2>
+          <button type="button" id="mes-prox" aria-label="Próximo mês">›</button>
+        </div>
+        <div class="grade" id="grade-dias"></div>
+        <div class="legenda">
+          <span class="l-menstrual">Menstruação</span>
+          <span class="l-folicular">Pré-ovulação</span>
+          <span class="l-ovulacao">Ovulação</span>
+          <span class="l-lutea">Pós-ovulação</span>
+        </div>
+      </div>
+
+      <div class="card" id="card-fase">
+        <p class="kicker">Hoje você está em</p>
+        <div class="fase-hoje" id="fase-box">
+          <h3 id="fase-nome" style="margin:0 0 8px"></h3>
+          <p id="fase-desc" style="margin:0 0 10px"></p>
+          <p id="fase-pele" style="margin:0"></p>
+        </div>
+        <p class="aviso-suave">Essas são tendências gerais. Cada corpo é diferente, e a previsão é uma estimativa com base no ciclo que você informou.</p>
+      </div>
+    </div>
+
+    <div class="card" id="card-registro">
+      <p class="kicker">Diário da pele</p>
+      <h2>Como está sua pele hoje?</h2>
+      <form id="form-registro" novalidate>
+        <p class="campo-rotulo">Oleosidade</p>
+        <div class="opc" data-campo="oleosidade"></div>
+        <p class="campo-rotulo">Cravos e espinhas</p>
+        <div class="opc" data-campo="cravos"></div>
+        <p class="campo-rotulo">Ressecamento</p>
+        <div class="opc" data-campo="ressecamento"></div>
+        <p class="campo-rotulo">Sensibilidade ou vermelhidão</p>
+        <div class="opc" data-campo="sensibilidade"></div>
+        <label class="campo" for="reg-obs">Observação <small>Opcional, por exemplo: dormi mal, usei máscara</small>
+          <input type="text" id="reg-obs" maxlength="140" style="margin-top:8px">
+        </label>
+        <p class="aviso" id="reg-erro" hidden>Escolha pelo menos um item para registrar.</p>
+        <div class="acoes"><button class="btn" type="submit">Salvar registro de hoje</button></div>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>Sua pele ao longo do ciclo</h2>
+      <p class="muted" id="resumo-aviso" style="margin-bottom:14px"></p>
+      <div id="resumo-fases"></div>
+      <p class="aviso-suave">Quanto mais dias você registrar, mais claro fica o seu padrão em cada fase.</p>
+    </div>
+  </section>
+
+  <!-- GUIA -->
+  <section id="view-guia" hidden>
+    <div class="topo">
+      <div>
+        <p class="kicker">Para começar</p>
+        <h1>Guia da <em>pele</em></h1>
+        <p class="sub">Explicações simples e sugestões de tipos de produto. Você não precisa comprar tudo de uma vez.</p>
+      </div>
+    </div>
+
+    <div class="card soft" id="card-apoio" hidden>
+      <p class="kicker">Apoie o app</p>
+      <h2>Gosta do app?</h2>
+      <p class="muted" style="margin-bottom:12px">O app é gratuito. Se quiser ajudar a mantê-lo, você pode contribuir por Pix.</p>
+      <div class="row"><span id="apoio-chave" style="font-weight:600; word-break:break-all"></span><button class="btn suave pequeno" type="button" id="btn-copiar-pix">Copiar chave Pix</button></div>
+    </div>
+
+    <div class="card">
+      <h2>Entenda os termos</h2>
+      <p><strong>Oleosidade:</strong> a pele produz mais sebo e fica brilhante, principalmente no meio do rosto.</p>
+      <p><strong>Poros:</strong> pequenas aberturas da pele por onde sai o sebo. Quando ficam mais visíveis, podem parecer dilatados.</p>
+      <p style="margin:0"><strong>Cravos:</strong> poros entupidos por sebo e células mortas. Os pretos são abertos e os brancos são fechados.</p>
+    </div>
+
+    <div class="card">
+      <h2>Oleosidade e poros no nariz</h2>
+      <div class="bloco-zona">
+        <h3>Essa região se chama zona T</h3>
+        <p>Testa, nariz e queixo costumam ser as áreas mais oleosas e com mais poros. Por isso, muita gente precisa de um cuidado diferente nessa parte do rosto.</p>
+      </div>
+      <div class="passo-n"><b>1</b><div><strong>Limpe duas vezes ao dia</strong><br><span class="muted">Use um gel suave. Esfregar demais irrita e pode aumentar a oleosidade.</span></div></div>
+      <div class="passo-n"><b>2</b><div><strong>Use um ativo à noite, só na zona T</strong><br><span class="muted">Ácido salicílico (BHA) ou niacinamida ajudam a controlar o brilho e os cravos. No começo, use 2 a 3 vezes por semana.</span></div></div>
+      <div class="passo-n"><b>3</b><div><strong>Hidrate com um produto leve</strong><br><span class="muted">Mesmo oleosa, a pele precisa de hidratação. Prefira géis e produtos "não comedogênicos".</span></div></div>
+      <div class="passo-n"><b>4</b><div><strong>Protetor solar todo dia</strong><br><span class="muted">Use de manhã, mesmo em dias nublados. Textura leve evita o brilho.</span></div></div>
+      <div class="aviso-suave">Comece devagar. Se a pele arder, descascar ou ficar vermelha, pare e reduza a frequência. Se tiver acne inflamada (com pus ou dor), ou se os cravos não melhorarem em cerca de 8 a 12 semanas, procure um dermatologista.</div>
+    </div>
+
+    <div class="card">
+      <h2>O que comprar</h2>
+      <p class="muted" style="margin-bottom:14px">Marque o que combina com você. As sugestões são tipos de produto e ingredientes, não marcas específicas.</p>
+      <div class="chips" id="guia-filtros" style="margin-bottom:14px"></div>
+      <div id="guia-sugestoes"></div>
+    </div>
+  </section>
+
+  <!-- MOVIMENTO -->
+  <section id="view-movimento" hidden>
+    <div class="topo">
+      <div>
+        <p class="kicker">Corpo e pele</p>
+        <h1>Movi<em>mento</em></h1>
+        <p class="sub">A atividade física pode ajudar o bem-estar e a circulação. O cuidado está no depois: o suor parado sobre a pele pode entupir os poros.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Depois do treino</h2>
+      <div class="passo-n"><b>1</b><div><strong>Tire o suor e a maquiagem</strong><br><span class="muted">Limpe o rosto em até 30 minutos depois do treino.</span></div></div>
+      <div class="passo-n"><b>2</b><div><strong>Hidrate a pele</strong><br><span class="muted">Um hidratante leve repõe a água que a pele perdeu.</span></div></div>
+      <div class="passo-n"><b>3</b><div><strong>Troque toalhas e fronhas com frequência</strong><br><span class="muted">Elas guardam suor, oleosidade e sujeira.</span></div></div>
+    </div>
+
+    <h2 style="margin:6px 4px 12px">Atividades e cuidados</h2>
+    <div class="card">
+      <div class="sugestao">
+        <h3>Caminhada ao ar livre</h3>
+        <p class="procure">Use protetor solar e prefira os horários mais frescos. Leve uma garrafa de água.</p>
+      </div>
+      <div class="sugestao">
+        <h3>Yoga e alongamento</h3>
+        <p class="procure">Ajudam a reduzir o estresse, que costuma aparecer na pele. Respirar com calma também ajuda a relaxar.</p>
+      </div>
+      <div class="sugestao">
+        <h3>Musculação ou treino funcional</h3>
+        <p class="procure">Limpe o rosto logo após o treino e prenda o cabelo para ele não encostar no rosto.</p>
+      </div>
+      <div class="sugestao">
+        <h3>Natação</h3>
+        <p class="procure">Depois da piscina ou do mar, enxágue o rosto com água doce e hidrate. Cloro e sal costumam ressecar.</p>
+      </div>
+      <div class="sugestao">
+        <h3>Dança e aeróbica</h3>
+        <p class="procure">Com muito suor, lave o rosto ao chegar em casa e troque a roupa úmida.</p>
+      </div>
+      <div class="sugestao">
+        <h3>Pilates</h3>
+        <p class="procure">Movimentos controlados e respiração. Depois, lave o rosto como nos outros treinos.</p>
+      </div>
+    </div>
+
+    <div class="aviso-suave">Essas dicas são gerais e não substituem a orientação de um médico ou de um profissional de educação física. Se você tiver alguma condição de saúde, converse com seu médico antes de começar uma atividade nova.</div>
+  </section>
+
+  <!-- PRODUTOS -->
+  <section id="view-produtos" hidden>
+    <div class="topo">
+      <div>
+        <p class="kicker">Minha estante</p>
+        <h1>Meus <em>produtos</em></h1>
+        <p class="sub">Cadastre o que você tem e veja como usar cada um.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row">
+        <label class="campo" for="pele" style="margin:0; flex:1; min-width:160px">Meu tipo de pele
+          <select id="pele" style="width:100%; margin-top:8px"></select>
+        </label>
+        <button class="btn" id="btn-novo" type="button">+ Adicionar produto</button>
+      </div>
+      <p class="muted" style="margin:14px 0 0">Produtos que não combinam com o seu tipo de pele aparecem com um aviso.</p>
+    </div>
+
+    <div class="row" id="barra-exemplos" style="margin:0 4px 12px" hidden>
+      <span class="muted">Os itens marcados como exemplo são só para você ver como funciona.</span>
+      <button class="btn fantasma pequeno" id="btn-limpar-exemplos" type="button">Remover exemplos</button>
+    </div>
+
+    <div class="card" id="lista-produtos"></div>
+    <p class="empty" id="vazio-produtos" hidden>Sua estante está vazia. Toque em "Adicionar produto".</p>
+  </section>
+
+  <!-- FORMULÁRIO DE PRODUTO -->
+  <section id="view-form" hidden>
+    <div class="topo">
+      <div>
+        <p class="kicker">Novo item</p>
+        <h1>Adicionar <em>produto</em></h1>
+        <p class="sub">Copie a instrução da embalagem ou do site da marca. Assim você usa do jeito certo.</p>
+      </div>
+    </div>
+    <div class="card">
+      <form id="form-produto" novalidate>
+        <label class="campo" for="f-marca">Marca <small>Opcional</small>
+          <input type="text" id="f-marca" maxlength="40" placeholder="Ex.: nome da marca" style="margin-top:8px">
+        </label>
+        <div class="campo">
+          <span>Foto do produto <small>Tire uma foto da embalagem, com a marca e a lista de ingredientes visíveis.</small></span>
+          <div style="margin-top:10px">
+            <img id="f-foto-prev" alt="Prévia da foto do produto" hidden style="width:100%; border-radius:18px; margin-bottom:12px; display:block; max-height:320px; object-fit:cover">
+            <div class="row">
+              <label class="btn suave pequeno" for="f-foto" style="cursor:pointer">Tirar ou escolher foto</label>
+              <button type="button" class="btn fantasma pequeno" id="f-foto-remover" hidden>Remover foto</button>
+            </div>
+            <input type="file" id="f-foto" accept="image/*" capture="environment" style="position:absolute; width:1px; height:1px; opacity:0">
+          </div>
+        </div>
+        <label class="campo" for="f-nome">Nome do produto
+          <input type="text" id="f-nome" maxlength="60" placeholder="Ex.: Gel de limpeza suave" style="margin-top:8px">
+        </label>
+        <label class="campo" for="f-tipo">Tipo de produto
+          <select id="f-tipo" style="width:100%; margin-top:8px"></select>
+        </label>
+        <label class="campo" for="f-momento">Quando usar
+          <select id="f-momento" style="width:100%; margin-top:8px"></select>
+        </label>
+        <fieldset>
+          <legend>Para qual tipo de pele ele é ideal?</legend>
+          <div class="chips" id="f-peles"></div>
+        </fieldset>
+        <label class="campo" for="f-ativos">Ingredientes principais <small>Opcional. Ex.: niacinamida, ácido salicílico</small>
+          <input type="text" id="f-ativos" maxlength="120" style="margin-top:8px">
+        </label>
+        <label class="campo" for="f-link">Link de onde comprar <small>Opcional. Precisa começar com https://</small>
+          <input type="text" id="f-link" maxlength="300" placeholder="https://..." style="margin-top:8px">
+        </label>
+        <label class="campo" for="f-como">Como usar
+          <small>Cole aqui o passo a passo da marca. Use uma linha para cada passo.</small>
+          <textarea id="f-como" rows="5" maxlength="500" placeholder="Ex.: 1. Aplique no rosto úmido.&#10;2. Massageie por 30 segundos.&#10;3. Enxágue com água morna." style="margin-top:8px"></textarea>
+        </label>
+        <p class="aviso" id="f-erro" hidden>Dê um nome ao produto e marque pelo menos um tipo de pele.</p>
+        <div class="acoes">
+          <button type="button" class="btn fantasma" id="btn-cancelar">Cancelar</button>
+          <button type="submit" class="btn">Salvar produto</button>
+        </div>
+      </form>
+    </div>
+  </section>
+</main>
+
+<nav class="tabs" aria-label="Navegação principal">
+  <div class="pilula">
+    <button type="button" data-view="hoje" aria-selected="true">Hoje</button>
+    <button type="button" data-view="ciclo" aria-selected="false">Ciclo</button>
+    <button type="button" data-view="guia" aria-selected="false">Guia</button>
+    <button type="button" data-view="movimento" aria-selected="false">Movimento</button>
+    <button type="button" data-view="produtos" aria-selected="false">Produtos</button>
+  </div>
+</nav>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  var KEY = 'minha-pele-v2';
+  var TIPOS = {limpeza:'Limpeza', tonico:'Tônico', esfoliante:'Esfoliante', serum:'Sérum', contorno:'Contorno dos olhos', hidratante:'Hidratante', protetor:'Protetor solar', mascara:'Máscara'};
+  var ORDEM = Object.keys(TIPOS);
+  var PELES = {oleosa:'Oleosa', seca:'Seca', mista:'Mista', normal:'Normal', sensivel:'Sensível'};
+  var MOMENTOS = {manha:'Manhã', noite:'Noite', ambos:'Manhã e noite'};
+  var PREOCUPACOES = {oleosidade:'Oleosidade', poros:'Poros visíveis', cravos:'Cravos', ressecamento:'Ressecamento', sensibilidade:'Sensibilidade', manchas:'Manchas'};
+  var FASES = {
+    menstrual:{nome:'Menstruação', desc:'Os hormônios estão em seus níveis mais baixos. A energia pode ser menor.', pele:'A pele tende a ficar mais sensível e ressecada. Priorize hidratação e evite esfoliar com força.'},
+    folicular:{nome:'Pré-ovulação', desc:'O estrogênio sobe e a pele costuma responder bem.', pele:'Bom momento para testar um produto novo, com calma. A pele costuma aceitar bem os cuidados.'},
+    ovulacao:{nome:'Ovulação', desc:'Período de pico de energia e de hormônios.', pele:'Pode aparecer mais brilho. Mantenha a limpeza em dia e não exagere na maquiagem pesada.'},
+    lutea:{nome:'Pós-ovulação', desc:'A progesterona sobe. Antes da menstruação, a pele pode ficar mais oleosa.', pele:'Reforce a limpeza na zona T e use produtos leves e não comedogênicos. Cravos podem aparecer nesta fase.'}
+  };
+  var SUGESTOES = {
+    oleosidade:[
+      {tipo:'limpeza', nome:'Gel de limpeza com niacinamida', procure:'Niacinamida (vitamina B3) e um gel suave, sem esfregar', quando:'ambos'},
+      {tipo:'hidratante', nome:'Hidratante leve em gel', procure:'Escrito "não comedogênico" ou "oil-free"', quando:'ambos'}
+    ],
+    poros:[
+      {tipo:'serum', nome:'Sérum com niacinamida', procure:'Niacinamida. Comece com uma concentração baixa', quando:'noite'},
+      {tipo:'tonico', nome:'Tônico com ácido salicílico (BHA)', procure:'Ácido salicílico. Use só à noite e 2 a 3 vezes por semana no começo', quando:'noite'}
+    ],
+    cravos:[
+      {tipo:'tonico', nome:'Tônico ou gel com ácido salicílico (BHA)', procure:'Ácido salicílico. Ajuda a limpar por dentro do poro', quando:'noite'},
+      {tipo:'mascara', nome:'Máscara de argila', procure:'Argila (caulim ou bentonita). Use 1 vez por semana', quando:'noite'}
+    ],
+    ressecamento:[
+      {tipo:'hidratante', nome:'Hidratante com ceramidas', procure:'Ceramidas, ácido hialurônico ou glicerina', quando:'ambos'}
+    ],
+    sensibilidade:[
+      {tipo:'limpeza', nome:'Limpador sem fragrância', procure:'"Sem fragrância" ou "para pele sensível"', quando:'ambos'}
+    ],
+    manchas:[
+      {tipo:'serum', nome:'Sérum com vitamina C', procure:'Vitamina C (ácido ascórbico ou derivados). Use de manhã', quando:'manha'}
+    ]
+  };
+  var BASE_SOL = {tipo:'protetor', nome:'Protetor solar FPS 30 ou mais, textura leve', procure:'FPS 30 ou mais. Use todo dia, mesmo sem sol forte', quando:'manha'};
+  var DICAS = [
+    'Limpe o rosto com água morna, nunca quente. Calor demais tira a proteção natural da pele.',
+    'Espere 1 minuto entre um produto e outro. Assim cada um age melhor.',
+    'Protetor solar é o cuidado que mais faz diferença. Mesmo com nuvens, os raios UV passam.',
+    'Mudanças pequenas e constantes funcionam melhor do que uma rotina longa que você não mantém.',
+    'Dormir bem e beber água também aparecem na pele. Cuide disso junto com os produtos.'
+  ];
+  var OPCOES = {
+    oleosidade:{itens:['Baixa','Normal','Alta'], nome:'oleosidade'},
+    cravos:{itens:['Nenhum','Poucos','Muitos'], nome:'cravos e espinhas'},
+    ressecamento:{itens:['Nenhum','Leve','Forte'], nome:'ressecamento'},
+    sensibilidade:{itens:['Nenhuma','Leve','Forte'], nome:'sensibilidade'}
+  };
+  var CAMPOS = Object.keys(OPCOES);
+
+  var S = carregar();
+  var ui = {view:'hoje', mes:null, guiaFiltros:null, editandoCiclo:false, fotoPendente:null};
+
+  function carregar(){
+    try{
+      var d = JSON.parse(localStorage.getItem(KEY));
+      if(d && d.produtos){ d.registros = d.registros || {}; return d; }
+    }catch(e){}
+    return {produtos: EXEMPLOS(), checks:{}, registros:{}, perfil:null, ciclo:null, pele:'mista'};
+  }
+  function EXEMPLOS(){
+    return [
+      {id:'ex1', exemplo:true, marca:'', nome:'Gel de limpeza suave', ativos:'', tipo:'limpeza', momento:'ambos', peles:['normal','oleosa','mista'], como:'1. Aplique com água morna.\n2. Massageie por 30 segundos.\n3. Enxágue bem.'},
+      {id:'ex2', exemplo:true, marca:'', nome:'Sérum de vitamina C', ativos:'vitamina C', tipo:'serum', momento:'manha', peles:['normal','mista','seca'], como:'1. Depois de limpar, use 2 a 3 gotas.\n2. Espalhe com as mãos.\n3. Espere secar antes do hidratante.'},
+      {id:'ex3', exemplo:true, marca:'', nome:'Hidratante leve em gel', ativos:'', tipo:'hidratante', momento:'ambos', peles:['oleosa','mista'], como:'1. Aplique uma camada fina no rosto ainda levemente úmido.'},
+      {id:'ex4', exemplo:true, marca:'', nome:'Protetor solar FPS 50', ativos:'', tipo:'protetor', momento:'manha', peles:['oleosa','seca','mista','normal','sensivel'], como:'1. Use como última etapa da manhã.\n2. Reaplique a cada 2 horas se estiver ao sol.'}
+    ];
+  }
+  function salvar(){
+    try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){ toast('Sem espaço para salvar. Use uma foto menor ou remova produtos com foto.'); }
+  }
+
+  /* Datas */
+  function pad(n){ return (n<10?'0':'') + n; }
+  function iso(d){ return d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate()); }
+  function hojeDate(){ var d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+  function parseIso(s){ var p = s.split('-'); return new Date(+p[0], +p[1]-1, +p[2]); }
+  function diasEntre(a, b){ return Math.round((b - a) / 86400000); }
+  function esc(s){
+    return String(s).replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+  function toast(msg){
+    var t = document.getElementById('toast');
+    t.textContent = msg; t.classList.add('on');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function(){ t.classList.remove('on'); }, 1800);
+  }
+  function nomeCompleto(p){ return (p.marca ? p.marca + ' · ' : '') + p.nome; }
+
+  /* Fase do ciclo */
+  function faseDe(date){
+    if(!S.ciclo) return null;
+    var L = S.ciclo.duracao, per = S.ciclo.periodo;
+    var diff = diasEntre(parseIso(S.ciclo.ultimo), date);
+    var dia = ((diff % L) + L) % L + 1;
+    var ov = L - 14;
+    if(dia <= per) return 'menstrual';
+    if(dia === ov) return 'ovulacao';
+    if(dia < ov) return 'folicular';
+    return 'lutea';
+  }
+
+  /* Rotina */
+  function passos(turno){
+    return S.produtos
+      .filter(function(p){
+        if(turno === 'noite' && p.tipo === 'protetor') return false;
+        return p.momento === turno || p.momento === 'ambos';
+      })
+      .sort(function(a,b){ return ORDEM.indexOf(a.tipo) - ORDEM.indexOf(b.tipo); });
+  }
+
+  function renderHoje(){
+    var hoje = hojeDate();
+    document.getElementById('data-hoje').textContent = hoje.toLocaleDateString('pt-BR', {weekday:'long', day:'numeric', month:'long'});
+    var h = new Date().getHours();
+    var saud = h < 12 ? 'Bom dia' : (h < 18 ? 'Boa tarde' : 'Boa noite');
+    document.getElementById('sub-hoje').textContent = saud + '. Vamos cuidar da sua pele hoje.';
+
+    var onb = document.getElementById('onboarding');
+    var painel = document.getElementById('painel-dia');
+    onb.hidden = !!S.perfil;
+    painel.hidden = !S.perfil;
+    if(!S.perfil){ renderOnboarding(); }
+
+    var k = iso(hoje);
+    S.checks[k] = S.checks[k] || {manha:{}, noite:{}};
+
+    var total = 0, feitosTotal = 0;
+    ['manha','noite'].forEach(function(turno){
+      var lista = passos(turno);
+      var ul = document.getElementById('lista-' + turno);
+      var feitos = 0;
+      ul.innerHTML = '';
+      lista.forEach(function(p){
+        var marcado = !!S.checks[k][turno][p.id];
+        if(marcado) feitos++;
+        var li = document.createElement('li');
+        li.className = 'step' + (marcado ? ' feito' : '');
+        li.innerHTML =
+          '<input type="checkbox" id="chk-' + turno + '-' + esc(p.id) + '" data-turno="' + turno + '" data-id="' + esc(p.id) + '"' + (marcado ? ' checked' : '') + '>' +
+          '<label for="chk-' + turno + '-' + esc(p.id) + '">' +
+            '<div class="tipo">' + esc(TIPOS[p.tipo] || p.tipo) + '</div>' +
+            '<div class="nome">' + esc(nomeCompleto(p)) + '</div>' +
+            (p.como ? '<div class="como">' + esc(p.como.split('\n')[0]) + '</div>' : '') +
+          '</label>';
+        ul.appendChild(li);
+      });
+      total += lista.length; feitosTotal += feitos;
+      document.getElementById('vazio-' + turno).hidden = lista.length > 0;
+      document.getElementById('prog-' + turno).textContent = lista.length ? feitos + ' de ' + lista.length : '';
+    });
+
+    if(S.perfil){
+      var pct = total ? Math.round(feitosTotal / total * 100) : 0;
+      var inicio = parseIso(S.perfil.inicio);
+      var dia = diasEntre(inicio, hoje) + 1;
+      document.getElementById('dia-num').textContent = 'Dia ' + dia + ' da sua rotina';
+      document.getElementById('ring-txt').textContent = pct + '%';
+      var circ = 314.16;
+      document.getElementById('ring-prog').style.strokeDashoffset = (circ * (1 - pct/100)).toFixed(2);
+      var msg;
+      if(total === 0) msg = 'Adicione produtos para montar sua rotina.';
+      else if(pct === 0) msg = 'Sua pele está em 0% cuidada. Vamos começar com o primeiro passo.';
+      else if(pct < 100) msg = 'Sua pele está ' + pct + '% cuidada hoje. Cada passo conta.';
+      else msg = 'Rotina completa hoje. Sua pele agradece.';
+      document.getElementById('dia-msg').textContent = msg;
+    }
+
+    var dicaIdx = Math.floor((hoje - new Date(2026,0,1)) / 86400000) % DICAS.length;
+    document.getElementById('dica-txt').textContent = DICAS[(dicaIdx + DICAS.length) % DICAS.length];
+  }
+
+  function renderOnboarding(){
+    document.getElementById('p-pele').innerHTML = Object.keys(PELES).map(function(k){
+      return '<option value="' + k + '">' + PELES[k] + '</option>';
+    }).join('');
+    document.getElementById('p-preocupacoes').innerHTML = Object.keys(PREOCUPACOES).map(function(k){
+      return '<label class="chip"><input type="checkbox" name="preo" value="' + k + '"> ' + PREOCUPACOES[k] + '</label>';
+    }).join('');
+  }
+
+  document.getElementById('view-hoje').addEventListener('change', function(e){
+    var el = e.target;
+    if(el.type !== 'checkbox' || !el.hasAttribute('data-turno')) return;
+    var k = iso(hojeDate());
+    S.checks[k] = S.checks[k] || {manha:{}, noite:{}};
+    S.checks[k][el.getAttribute('data-turno')][el.getAttribute('data-id')] = el.checked;
+    salvar();
+    renderHoje();
+  });
+
+  document.getElementById('p-preocupacoes').addEventListener('change', function(e){
+    if(e.target.type === 'checkbox') e.target.parentNode.classList.toggle('on', e.target.checked);
+  });
+
+  document.getElementById('form-perfil').addEventListener('submit', function(e){
+    e.preventDefault();
+    var preo = Array.prototype.slice.call(document.querySelectorAll('input[name="preo"]:checked')).map(function(i){ return i.value; });
+    S.pele = document.getElementById('p-pele').value;
+    S.perfil = {pele: S.pele, preocupacoes: preo, inicio: iso(hojeDate())};
+    salvar();
+    renderHoje(); renderProdutos(); renderGuia();
+    toast('Dia 1 começou. Bora!');
+  });
+
+  /* Ciclo */
+  function renderCiclo(){
+    renderRegistro(); renderResumo();
+    var temCiclo = !!S.ciclo;
+    document.getElementById('ciclo-calendario').hidden = !temCiclo;
+    document.getElementById('card-ciclo-form').hidden = temCiclo && !ui.editandoCiclo;
+    document.getElementById('btn-cancelar-ciclo').hidden = !temCiclo;
+    if(!temCiclo) return;
+    if(!ui.mes){ var h = hojeDate(); ui.mes = new Date(h.getFullYear(), h.getMonth(), 1); }
+    renderGrade();
+    var hoje = hojeDate();
+    var f = faseDe(hoje);
+    var box = document.getElementById('fase-box');
+    box.className = 'fase-hoje ' + f;
+    document.getElementById('fase-nome').textContent = FASES[f].nome;
+    document.getElementById('fase-desc').textContent = FASES[f].desc;
+    document.getElementById('fase-pele').textContent = FASES[f].pele;
+  }
+
+  function renderGrade(){
+    var ano = ui.mes.getFullYear(), mes = ui.mes.getMonth();
+    document.getElementById('mes-titulo').textContent = ui.mes.toLocaleDateString('pt-BR', {month:'long', year:'numeric'});
+    var grade = document.getElementById('grade-dias');
+    var html = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'].map(function(d){ return '<div class="dsem">' + d + '</div>'; }).join('');
+    var primeiro = new Date(ano, mes, 1).getDay();
+    var dias = new Date(ano, mes+1, 0).getDate();
+    var hoje = hojeDate();
+    for(var i=0; i<primeiro; i++) html += '<div class="dia vazio"></div>';
+    for(var d=1; d<=dias; d++){
+      var date = new Date(ano, mes, d);
+      var f = faseDe(date);
+      var cls = 'dia ' + f;
+      if(date.getTime() === hoje.getTime()) cls += ' hoje';
+      html += '<button type="button" class="' + cls + '" aria-label="Dia ' + d + ' - ' + FASES[f].nome + '">' + d + '</button>';
+    }
+    grade.innerHTML = html;
+  }
+
+  document.getElementById('mes-ant').addEventListener('click', function(){
+    ui.mes = new Date(ui.mes.getFullYear(), ui.mes.getMonth()-1, 1); renderGrade();
+  });
+  document.getElementById('mes-prox').addEventListener('click', function(){
+    ui.mes = new Date(ui.mes.getFullYear(), ui.mes.getMonth()+1, 1); renderGrade();
+  });
+
+  document.getElementById('btn-hoje-menst').addEventListener('click', function(){
+    if(!S.ciclo){ toast('Preencha os dados do ciclo primeiro'); return; }
+    S.ciclo.ultimo = iso(hojeDate()); salvar(); ui.mes = null; renderCiclo();
+    toast('Ciclo atualizado a partir de hoje');
+  });
+  document.getElementById('btn-editar-ciclo').addEventListener('click', function(){
+    ui.editandoCiclo = true; preencherCicloForm(); renderCiclo();
+    document.getElementById('card-ciclo-form').scrollIntoView({behavior:'smooth', block:'start'});
+  });
+  document.getElementById('btn-cancelar-ciclo').addEventListener('click', function(){
+    ui.editandoCiclo = false; renderCiclo();
+  });
+
+  function preencherCicloForm(){
+    if(!S.ciclo) return;
+    document.getElementById('c-ultimo').value = S.ciclo.ultimo;
+    document.getElementById('c-duracao').value = S.ciclo.duracao;
+    document.getElementById('c-periodo').value = S.ciclo.periodo;
+  }
+
+  document.getElementById('form-ciclo').addEventListener('submit', function(e){
+    e.preventDefault();
+    var ult = document.getElementById('c-ultimo').value;
+    var dur = parseInt(document.getElementById('c-duracao').value, 10);
+    var per = parseInt(document.getElementById('c-periodo').value, 10);
+    var erro = document.getElementById('c-erro');
+    if(!ult || !(dur >= 21 && dur <= 40) || !(per >= 2 && per <= 10) || per >= dur - 14){
+      erro.hidden = false; return;
+    }
+    erro.hidden = true;
+    S.ciclo = {ultimo: ult, duracao: dur, periodo: per};
+    ui.editandoCiclo = false; ui.mes = null;
+    salvar(); renderCiclo(); renderHoje();
+    toast('Calendário atualizado');
+  });
+
+  /* Diário da pele */
+  function renderRegistro(){
+    var k = iso(hojeDate());
+    var reg = S.registros[k] || {};
+    CAMPOS.forEach(function(c){
+      var box = document.querySelector('#form-registro .opc[data-campo="' + c + '"]');
+      box.innerHTML = OPCOES[c].itens.map(function(txt, i){
+        var v = i + 1;
+        var on = reg[c] === v;
+        return '<label class="' + (on ? 'on' : '') + '"><input type="radio" name="reg-' + c + '" value="' + v + '"' + (on ? ' checked' : '') + '> ' + txt + '</label>';
+      }).join('');
+    });
+    document.getElementById('reg-obs').value = reg.obs || '';
+  }
+
+  document.getElementById('form-registro').addEventListener('change', function(e){
+    if(e.target.type !== 'radio') return;
+    var grupo = e.target.closest('.opc');
+    grupo.querySelectorAll('label').forEach(function(l){ l.classList.toggle('on', l.querySelector('input').checked); });
+  });
+
+  document.getElementById('form-registro').addEventListener('submit', function(e){
+    e.preventDefault();
+    var k = iso(hojeDate());
+    var reg = {};
+    CAMPOS.forEach(function(c){
+      var sel = document.querySelector('input[name="reg-' + c + '"]:checked');
+      if(sel) reg[c] = parseInt(sel.value, 10);
+    });
+    var obs = document.getElementById('reg-obs').value.trim();
+    if(Object.keys(reg).length === 0 && !obs){
+      document.getElementById('reg-erro').hidden = false; return;
+    }
+    document.getElementById('reg-erro').hidden = true;
+    if(obs) reg.obs = obs;
+    S.registros[k] = reg;
+    salvar(); renderResumo();
+    toast('Registro de hoje salvo');
+  });
+
+  function renderResumo(){
+    var aviso = document.getElementById('resumo-aviso');
+    var box = document.getElementById('resumo-fases');
+    if(!S.ciclo){
+      aviso.textContent = 'Preencha os dados do ciclo acima para ver como sua pele muda em cada fase.';
+      box.innerHTML = '';
+      return;
+    }
+    var grupos = {menstrual:[], folicular:[], ovulacao:[], lutea:[]};
+    Object.keys(S.registros).forEach(function(k){
+      var f = faseDe(parseIso(k));
+      if(f) grupos[f].push(S.registros[k]);
+    });
+    var total = 0;
+    Object.keys(grupos).forEach(function(f){ total += grupos[f].length; });
+    aviso.textContent = total === 0
+      ? 'Ainda não há registros. Anote como sua pele está nos próximos dias.'
+      : 'Média dos seus registros em cada fase, com base em ' + total + ' dia(s) anotado(s).';
+    var cores = {menstrual:'var(--ph-menstrual)', folicular:'var(--ph-folicular)', ovulacao:'var(--ph-ovulacao)', lutea:'var(--ph-lutea)'};
+    box.innerHTML = Object.keys(FASES).map(function(f){
+      var lista = grupos[f];
+      var detalhe;
+      if(lista.length === 0){
+        detalhe = '<span class="muted">Sem registros nesta fase ainda.</span>';
+      } else {
+        detalhe = CAMPOS.map(function(c){
+          var vals = lista.filter(function(r){ return r[c] !== undefined; }).map(function(r){ return r[c]; });
+          if(!vals.length) return '';
+          var media = vals.reduce(function(a,b){ return a+b; }, 0) / vals.length;
+          return OPCOES[c].nome.charAt(0).toUpperCase() + OPCOES[c].nome.slice(1) + ': ' + OPCOES[c].itens[Math.round(media) - 1].toLowerCase();
+        }).filter(Boolean).join(' · ') + '<br><span class="muted">' + lista.length + ' dia(s) anotado(s)</span>';
+      }
+      return '<div class="fase-linha"><span class="bolinha" style="background:' + cores[f] + '"></span><div class="det"><strong>' + FASES[f].nome + '</strong><br>' + detalhe + '</div></div>';
+    }).join('');
+  }
+
+  /* Guia */
+  function renderGuia(){
+    var base = S.perfil ? S.perfil.preocupacoes : [];
+    if(ui.guiaFiltros === null) ui.guiaFiltros = base.slice();
+    var filtros = document.getElementById('guia-filtros');
+    filtros.innerHTML = Object.keys(PREOCUPACOES).map(function(k){
+      var on = ui.guiaFiltros.indexOf(k) !== -1;
+      return '<label class="chip' + (on ? ' on' : '') + '"><input type="checkbox" data-filtro="' + k + '"' + (on ? ' checked' : '') + '> ' + PREOCUPACOES[k] + '</label>';
+    }).join('');
+    var lista = document.getElementById('guia-sugestoes');
+    var html = '';
+    var itens = [];
+    ui.guiaFiltros.forEach(function(k){
+      (SUGESTOES[k] || []).forEach(function(s){ itens.push({s:s, por:PREOCUPACOES[k]}); });
+    });
+    itens.push({s:BASE_SOL, por:'Todas as peles'});
+    var vistos = {};
+    itens.forEach(function(it){
+      if(vistos[it.s.nome]) return; vistos[it.s.nome] = true;
+      html += '<div class="sugestao">' +
+        '<p><span class="tag">' + esc(TIPOS[it.s.tipo]) + '</span><span class="muted">para ' + esc(it.por.toLowerCase()) + '</span></p>' +
+        '<h3>' + esc(it.s.nome) + '</h3>' +
+        '<p class="procure"><strong>Procure por:</strong> ' + esc(it.s.procure) + '</p>' +
+        '<button class="btn suave pequeno" type="button" data-add-tipo="' + esc(it.s.tipo) + '" data-add-nome="' + esc(it.s.nome) + '" data-add-momento="' + esc(it.s.quando) + '">Já tenho ou vou comprar: adicionar</button>' +
+      '</div>';
+    });
+    lista.innerHTML = html || '<p class="empty">Nenhuma sugestão para esse filtro.</p>';
+  }
+
+  document.getElementById('guia-filtros').addEventListener('change', function(e){
+    var el = e.target;
+    if(!el.hasAttribute('data-filtro')) return;
+    var k = el.getAttribute('data-filtro');
+    var i = ui.guiaFiltros.indexOf(k);
+    if(el.checked && i === -1) ui.guiaFiltros.push(k);
+    if(!el.checked && i !== -1) ui.guiaFiltros.splice(i, 1);
+    renderGuia();
+  });
+
+  document.getElementById('guia-sugestoes').addEventListener('click', function(e){
+    var b = e.target.closest('[data-add-tipo]');
+    if(!b) return;
+    abrirForm({tipo:b.getAttribute('data-add-tipo'), nome:b.getAttribute('data-add-nome'), momento:b.getAttribute('data-add-momento')});
+  });
+
+  /* Produtos */
+  function renderPeleSelect(){
+    var sel = document.getElementById('pele');
+    sel.innerHTML = Object.keys(PELES).map(function(k){
+      return '<option value="' + k + '"' + (S.pele === k ? ' selected' : '') + '>' + PELES[k] + '</option>';
+    }).join('');
+  }
+
+  function renderProdutos(){
+    var lista = document.getElementById('lista-produtos');
+    var ordenados = S.produtos.slice().sort(function(a,b){ return ORDEM.indexOf(a.tipo) - ORDEM.indexOf(b.tipo); });
+    document.getElementById('vazio-produtos').hidden = ordenados.length > 0;
+    document.getElementById('barra-exemplos').hidden = !S.produtos.some(function(p){ return p.exemplo; });
+    lista.innerHTML = '';
+    ordenados.forEach(function(p){
+      var combina = p.peles.indexOf(S.pele) !== -1;
+      var d = document.createElement('details');
+      d.innerHTML =
+        '<summary><span>' +
+          (p.marca ? '<span class="marca">' + esc(p.marca) + '</span><br>' : '') +
+          '<strong>' + esc(p.nome) + '</strong>' + (p.exemplo ? '<span class="exemplo">exemplo</span>' : '') +
+          '<div class="muted">' + esc(TIPOS[p.tipo] || p.tipo) + (p.ativos ? ' · ' + esc(p.ativos) : '') + '</div></span>' +
+          '<span class="meta">' + esc(MOMENTOS[p.momento]) + '</span></summary>' +
+        '<div class="detalhe">' +
+          (p.link ? '<div style="margin-bottom:14px"><a class="btn suave pequeno" href="' + esc(p.link) + '" target="_blank" rel="noopener sponsored">Ver onde comprar</a><p class="muted" style="font-size:12px; margin:8px 0 0">Se você comprar por este link, o app pode receber uma comissão, sem custo extra para você.</p></div>' : '') +
+          (p.foto ? '<img src="' + p.foto + '" alt="Foto de ' + esc(p.nome) + '" style="width:100%; border-radius:18px; margin-bottom:14px; display:block">' : '') +
+          (combina ? '' : '<p class="aviso">Pode não ser o ideal para pele ' + esc(PELES[S.pele].toLowerCase()) + '.</p>') +
+          '<p><strong>Como usar</strong></p>' +
+          '<div class="como-box">' + esc(p.como || 'Sem instruções cadastradas. Edite o produto colando o passo a passo da marca.') + '</div>' +
+          '<p style="margin-top:14px"><strong>Pele ideal</strong></p>' +
+          '<div class="chips" style="margin-bottom:14px">' + Object.keys(PELES).map(function(k){
+            return '<span class="chip' + (p.peles.indexOf(k) !== -1 ? ' on' : '') + '">' + PELES[k] + '</span>';
+          }).join('') + '</div>' +
+          '<button class="btn perigo" type="button" data-remover="' + esc(p.id) + '">Remover</button>' +
+        '</div>';
+      lista.appendChild(d);
+    });
+  }
+
+  document.getElementById('lista-produtos').addEventListener('click', function(e){
+    var b = e.target.closest('[data-remover]');
+    if(!b) return;
+    if(!b.classList.contains('armado')){
+      b.classList.add('armado');
+      b.textContent = 'Toque de novo para remover';
+      setTimeout(function(){ if(b.isConnected){ b.classList.remove('armado'); b.textContent = 'Remover'; } }, 3000);
+      return;
+    }
+    var id = b.getAttribute('data-remover');
+    S.produtos = S.produtos.filter(function(p){ return p.id !== id; });
+    salvar(); renderProdutos(); renderHoje();
+    toast('Produto removido');
+  });
+
+  document.getElementById('pele').addEventListener('change', function(e){
+    S.pele = e.target.value; salvar(); renderProdutos();
+  });
+
+  document.getElementById('btn-limpar-exemplos').addEventListener('click', function(){
+    S.produtos = S.produtos.filter(function(p){ return !p.exemplo; });
+    salvar(); renderProdutos(); renderHoje();
+    toast('Exemplos removidos');
+  });
+
+  /* Formulário de produto */
+  function prepararForm(){
+    document.getElementById('f-tipo').innerHTML = ORDEM.map(function(k){
+      return '<option value="' + k + '">' + TIPOS[k] + '</option>';
+    }).join('');
+    document.getElementById('f-momento').innerHTML = Object.keys(MOMENTOS).map(function(k){
+      return '<option value="' + k + '">' + MOMENTOS[k] + '</option>';
+    }).join('');
+    document.getElementById('f-peles').innerHTML = Object.keys(PELES).map(function(k){
+      return '<label class="chip"><input type="checkbox" name="peles" value="' + k + '"> ' + PELES[k] + '</label>';
+    }).join('');
+  }
+
+  function abrirForm(pre){
+    var f = document.getElementById('form-produto');
+    f.reset();
+    setFoto(null);
+    document.getElementById('f-erro').hidden = true;
+    if(pre){
+      if(pre.tipo) document.getElementById('f-tipo').value = pre.tipo;
+      if(pre.nome) document.getElementById('f-nome').value = pre.nome;
+      if(pre.momento) document.getElementById('f-momento').value = pre.momento;
+      if(pre.tipo === 'protetor') document.getElementById('f-momento').value = 'manha';
+      if(S.perfil) document.querySelectorAll('input[name="peles"]').forEach(function(i){
+        i.checked = (i.value === S.perfil.pele);
+      });
+    }
+    document.querySelectorAll('input[name="peles"]').forEach(function(i){ i.parentNode.classList.toggle('on', i.checked); });
+    mostrar('form');
+    document.getElementById('f-nome').focus();
+  }
+
+  /* Foto do produto */
+  function setFoto(dataUrl){
+    ui.fotoPendente = dataUrl || null;
+    var img = document.getElementById('f-foto-prev');
+    var rem = document.getElementById('f-foto-remover');
+    if(dataUrl){ img.src = dataUrl; img.hidden = false; rem.hidden = false; }
+    else { img.removeAttribute('src'); img.hidden = true; rem.hidden = true; }
+  }
+
+  document.getElementById('f-foto').addEventListener('change', function(e){
+    var arq = e.target.files && e.target.files[0];
+    if(!arq) return;
+    if(!/^image\//.test(arq.type)){ toast('Escolha um arquivo de imagem'); e.target.value = ''; return; }
+    var leitor = new FileReader();
+    leitor.onload = function(){
+      var im = new Image();
+      im.onload = function(){
+        var max = 900, f = Math.min(1, max / Math.max(im.width, im.height));
+        var c = document.createElement('canvas');
+        c.width = Math.round(im.width * f); c.height = Math.round(im.height * f);
+        c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+        setFoto(c.toDataURL('image/jpeg', 0.82));
+        toast('Foto adicionada');
+      };
+      im.onerror = function(){ toast('Não consegui abrir essa foto'); };
+      im.src = leitor.result;
+    };
+    leitor.readAsDataURL(arq);
+  });
+
+  document.getElementById('f-foto-remover').addEventListener('click', function(){
+    setFoto(null);
+    document.getElementById('f-foto').value = '';
+  });
+
+  document.getElementById('f-peles').addEventListener('change', function(e){
+    if(e.target.type === 'checkbox') e.target.parentNode.classList.toggle('on', e.target.checked);
+  });
+
+  document.getElementById('btn-novo').addEventListener('click', function(){ abrirForm(null); });
+  document.getElementById('btn-cancelar').addEventListener('click', function(){
+    mostrar('produtos'); renderProdutos();
+  });
+
+  document.getElementById('form-produto').addEventListener('submit', function(e){
+    e.preventDefault();
+    var nome = document.getElementById('f-nome').value.trim();
+    var peles = Array.prototype.slice.call(document.querySelectorAll('input[name="peles"]:checked')).map(function(i){ return i.value; });
+    var erro = document.getElementById('f-erro');
+    if(!nome || peles.length === 0){ erro.hidden = false; return; }
+    erro.hidden = true;
+    S.produtos.push({
+      id: 'p' + Date.now(),
+      marca: document.getElementById('f-marca').value.trim(),
+      nome: nome,
+      ativos: document.getElementById('f-ativos').value.trim(),
+      tipo: document.getElementById('f-tipo').value,
+      momento: document.getElementById('f-momento').value,
+      peles: peles,
+      como: document.getElementById('f-como').value.trim(),
+      foto: ui.fotoPendente || '',
+      link: linkSeguro(document.getElementById('f-link').value.trim())
+    });
+    salvar();
+    mostrar('produtos'); renderProdutos(); renderHoje();
+    toast('Produto salvo na sua estante');
+  });
+
+  /* Navegação */
+  function mostrar(view){
+    ui.view = view;
+    ['hoje','ciclo','guia','movimento','produtos','form'].forEach(function(v){
+      document.getElementById('view-' + v).hidden = v !== view;
+    });
+    document.querySelector('nav.tabs').hidden = view === 'form';
+    document.querySelectorAll('nav.tabs button').forEach(function(b){
+      b.setAttribute('aria-selected', String(b.getAttribute('data-view') === view));
+    });
+    window.scrollTo(0, 0);
+  }
+
+  document.querySelectorAll('nav.tabs button').forEach(function(b){
+    b.addEventListener('click', function(){
+      var v = b.getAttribute('data-view');
+      mostrar(v);
+      if(v === 'hoje') renderHoje();
+      if(v === 'ciclo'){ ui.editandoCiclo = false; ui.mes = null; renderCiclo(); }
+      if(v === 'guia') renderGuia();
+      if(v === 'produtos') renderProdutos();
+    });
+  });
+
+  /* Lembretes, frases e dia de calor */
+  var FRASES = [
+    'Pele cuidada é um hábito, não um dia perfeito.',
+    'Pequenos passos, todos os dias, fazem diferença.',
+    'Você não precisa ser perfeita. Só constante.',
+    'Hoje é um bom dia para cuidar de você.',
+    'Cuidar da pele também é uma forma de se respeitar.',
+    'A pele leva algumas semanas para responder. Tenha paciência.'
+  ];
+  var CALOR_TXT = 'Reaplique o protetor solar a cada 2 horas se estiver ao ar livre, procure sombra no horário mais quente e beba água ao longo do dia.';
+  var MSG_MANHA = 'Hora da sua rotina da manhã. Um passo de cada vez.';
+  var MSG_NOITE = 'Hora da sua rotina da noite. Seu rosto agradece.';
+  var disparados = {};
+
+  function lembretesPadrao(){
+    return {manha:'08:00', noite:'21:30', ativo:false};
+  }
+
+  function fraseDoDia(){
+    var hoje = hojeDate();
+    var idx = Math.floor((hoje - new Date(2026,0,1)) / 86400000);
+    document.getElementById('frase-txt').textContent = FRASES[((idx % FRASES.length) + FRASES.length) % FRASES.length];
+  }
+
+  function renderLembretes(){
+    S.lembretes = S.lembretes || lembretesPadrao();
+    document.getElementById('lem-manha').value = S.lembretes.manha;
+    document.getElementById('lem-noite').value = S.lembretes.noite;
+    document.getElementById('btn-lembretes').textContent = S.lembretes.ativo ? 'Desativar lembretes' : 'Ativar lembretes';
+    document.getElementById('lem-status').textContent = S.lembretes.ativo
+      ? 'Manhã às ' + S.lembretes.manha + ' e noite às ' + S.lembretes.noite
+      : 'Desligados';
+    var on = S.calorDia === iso(hojeDate());
+    document.getElementById('calor-chk').checked = on;
+    var dica = document.getElementById('calor-dica');
+    dica.hidden = !on;
+    dica.textContent = CALOR_TXT;
+  }
+
+  document.getElementById('btn-lembretes').addEventListener('click', function(){
+    S.lembretes = S.lembretes || lembretesPadrao();
+    S.lembretes.ativo = !S.lembretes.ativo;
+    if(S.lembretes.ativo){
+      try{
+        if('Notification' in window && Notification.permission === 'default'){ Notification.requestPermission(); }
+      }catch(e){}
+      toast('Lembretes ativados');
+    } else {
+      toast('Lembretes desligados');
+    }
+    salvar(); renderLembretes();
+  });
+
+  document.getElementById('lem-manha').addEventListener('change', function(e){
+    S.lembretes = S.lembretes || lembretesPadrao();
+    S.lembretes.manha = e.target.value || '08:00';
+    salvar(); renderLembretes();
+  });
+  document.getElementById('lem-noite').addEventListener('change', function(e){
+    S.lembretes = S.lembretes || lembretesPadrao();
+    S.lembretes.noite = e.target.value || '21:30';
+    salvar(); renderLembretes();
+  });
+
+  document.getElementById('calor-chk').addEventListener('change', function(e){
+    S.calorDia = e.target.checked ? iso(hojeDate()) : null;
+    salvar(); renderLembretes();
+  });
+
+  function verificarLembretes(){
+    if(!S.lembretes || !S.lembretes.ativo) return;
+    var agora = new Date();
+    var hm = pad(agora.getHours()) + ':' + pad(agora.getMinutes());
+    var dia = iso(agora);
+    [['manha', MSG_MANHA], ['noite', MSG_NOITE]].forEach(function(par){
+      var chave = dia + '-' + par[0];
+      if(S.lembretes[par[0]] === hm && !disparados[chave]){
+        disparados[chave] = true;
+        toast(par[1]);
+        try{
+          if('Notification' in window && Notification.permission === 'granted'){
+            new Notification('Minha pele', {body: par[1]});
+          }
+        }catch(e){}
+      }
+    });
+  }
+  setInterval(verificarLembretes, 30000);
+
+  /* Aviso de calor pela localização */
+  var LIMITE_TEMP = 30, LIMITE_UV = 7;
+  var CLIMA_URL = 'https://api.open-meteo.com/v1/forecast';
+  var PIX_CHAVE = ''; // coloque aqui sua chave Pix para mostrar o botão de apoio
+
+  function linkSeguro(l){ return /^https:\/\//i.test(l) ? l : ''; }
+
+  function mostrarApoio(){
+    var card = document.getElementById('card-apoio');
+    if(!PIX_CHAVE){ card.hidden = true; return; }
+    card.hidden = false;
+    document.getElementById('apoio-chave').textContent = PIX_CHAVE;
+  }
+  document.getElementById('btn-copiar-pix').addEventListener('click', function(){
+    if(!PIX_CHAVE) return;
+    navigator.clipboard.writeText(PIX_CHAVE)
+      .then(function(){ toast('Chave Pix copiada'); })
+      .catch(function(){ toast('Copie a chave manualmente'); });
+  });
+
+  function renderCalorCard(){
+    S.avisoCalor = S.avisoCalor || {ativo:false};
+    var ativo = S.avisoCalor.ativo;
+    document.getElementById('btn-clima').textContent = ativo ? 'Desativar aviso de calor' : 'Ativar aviso de calor';
+    var txt;
+    if(!('geolocation' in navigator)) txt = 'Este navegador não permite localização. Use o botão de calor manual acima.';
+    else if(ativo && S.avisoCalor.resumo) txt = S.avisoCalor.resumo;
+    else txt = 'Ative para receber um aviso quando o dia estiver quente no seu lugar.';
+    document.getElementById('clima-txt').textContent = txt;
+  }
+
+  function pedirLocalizacao(cb){
+    navigator.geolocation.getCurrentPosition(function(p){
+      cb({lat: Math.round(p.coords.latitude * 100) / 100, lon: Math.round(p.coords.longitude * 100) / 100});
+    }, function(){
+      toast('Não consegui sua localização. Confira a permissão do navegador.');
+      cb(null);
+    }, {timeout: 10000, maximumAge: 600000});
+  }
+
+  function avisarCalor(texto){
+    var k = iso(hojeDate());
+    if(S.avisoCalor.ultimoAviso === k) return;
+    S.avisoCalor.ultimoAviso = k; salvar();
+    var msg = 'Dia quente no seu lugar. Reaplique o protetor solar e beba água.';
+    toast(msg);
+    try{
+      if('Notification' in window && Notification.permission === 'granted'){
+        new Notification('Minha pele', {body: msg});
+      }
+    }catch(e){}
+  }
+
+  function buscarClima(){
+    var loc = S.localizacao;
+    if(!loc) return;
+    var url = CLIMA_URL + '?latitude=' + loc.lat + '&longitude=' + loc.lon + '&hourly=temperature_2m,uv_index&timezone=auto&forecast_days=1';
+    fetch(url).then(function(r){ return r.json(); }).then(function(d){
+      var h = d.hourly, maxT = -99, maxUV = 0;
+      for(var i = 0; i < h.time.length; i++){
+        var hr = parseInt(h.time[i].slice(11, 13), 10);
+        if(hr < 10 || hr > 17) continue;
+        if(h.temperature_2m[i] > maxT) maxT = h.temperature_2m[i];
+        if(h.uv_index[i] > maxUV) maxUV = h.uv_index[i];
+      }
+      var quente = maxT >= LIMITE_TEMP || maxUV >= LIMITE_UV;
+      S.avisoCalor.resumo = 'Hoje, entre 10h e 17h: até ' + Math.round(maxT) + ' °C e UV ' + Math.round(maxUV) + '.' +
+        (quente ? ' Dia quente: cuide bem da pele.' : ' Sem calor extremo hoje.');
+      salvar(); renderCalorCard();
+      if(quente) avisarCalor();
+    }).catch(function(){
+      toast('Sem conexão para ver o clima agora.');
+    });
+  }
+
+  document.getElementById('btn-clima').addEventListener('click', function(){
+    S.avisoCalor = S.avisoCalor || {ativo:false};
+    if(S.avisoCalor.ativo){
+      S.avisoCalor.ativo = false; salvar(); renderCalorCard();
+      toast('Aviso de calor desligado');
+      return;
+    }
+    if(!('geolocation' in navigator)){ renderCalorCard(); return; }
+    try{
+      if('Notification' in window && Notification.permission === 'default') Notification.requestPermission();
+    }catch(e){}
+    pedirLocalizacao(function(loc){
+      if(!loc) return;
+      S.localizacao = loc;
+      S.avisoCalor.ativo = true;
+      salvar(); renderCalorCard(); buscarClima();
+      toast('Aviso de calor ativado');
+    });
+  });
+
+  function iniciarCalor(){
+    S.avisoCalor = S.avisoCalor || {ativo:false};
+    renderCalorCard();
+    if(S.avisoCalor.ativo && S.localizacao) buscarClima();
+    setInterval(function(){
+      if(S.avisoCalor && S.avisoCalor.ativo && S.localizacao) buscarClima();
+    }, 60 * 60 * 1000);
+  }
+
+  if('serviceWorker' in navigator){
+    window.addEventListener('load', function(){
+      navigator.serviceWorker.register('sw.js').catch(function(){});
+    });
+  }
+
+  /* Início */
+  prepararForm();
+  renderPeleSelect();
+  if(S.ciclo) preencherCicloForm();
+  renderHoje();
+  renderCiclo();
+  renderGuia();
+  renderProdutos();
+  iniciarCalor();
+  mostrarApoio();
+  fraseDoDia();
+  renderLembretes();
+  verificarLembretes();
+  mostrar('hoje');
+})();
+</script>
+</body>
+</html>

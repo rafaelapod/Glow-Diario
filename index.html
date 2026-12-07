@@ -518,6 +518,7 @@ nav.tabs button[aria-selected="true"]{background:var(--grad); color:#fff; box-sh
       <button class="btn fantasma pequeno" id="btn-limpar-exemplos" type="button">Remover exemplos</button>
     </div>
 
+    <div class="card" id="semana"></div>
     <div class="card" id="lista-produtos"></div>
     <p class="empty" id="vazio-produtos" hidden>Sua estante está vazia. Toque em "Adicionar produto".</p>
   </section>
@@ -553,6 +554,16 @@ nav.tabs button[aria-selected="true"]{background:var(--grad); color:#fff; box-sh
         <label class="campo" for="f-tipo">Tipo de produto
           <select id="f-tipo" style="width:100%; margin-top:8px"></select>
         </label>
+        <label class="campo" for="f-freq">Com que frequência
+          <small>Automática usa o tipo e os ingredientes para decidir.</small>
+          <select id="f-freq" style="width:100%; margin-top:8px">
+            <option value="auto">Automática (recomendada)</option>
+            <option value="diario">Todos os dias</option>
+            <option value="3x">3 vezes por semana</option>
+            <option value="2x">2 vezes por semana</option>
+            <option value="1x">1 vez por semana</option>
+          </select>
+        </label>
         <label class="campo" for="f-momento">Quando usar
           <select id="f-momento" style="width:100%; margin-top:8px"></select>
         </label>
@@ -560,8 +571,8 @@ nav.tabs button[aria-selected="true"]{background:var(--grad); color:#fff; box-sh
           <legend>Para qual tipo de pele ele é ideal?</legend>
           <div class="chips" id="f-peles"></div>
         </fieldset>
-        <label class="campo" for="f-ativos">Ingredientes principais <small>Opcional. Ex.: niacinamida, ácido salicílico</small>
-          <input type="text" id="f-ativos" maxlength="120" style="margin-top:8px">
+        <label class="campo" for="f-ativos">Ingredientes <small>Cole a lista da embalagem ou do site da marca. O app usa ela para sugerir a frequência.</small>
+          <textarea id="f-ativos" rows="4" maxlength="1200" placeholder="Ex.: Aqua, Niacinamide, Zinc PCA..." style="margin-top:8px"></textarea>
         </label>
         <label class="campo" for="f-link">Link de onde comprar <small>Opcional. Precisa começar com https://</small>
           <input type="text" id="f-link" maxlength="300" placeholder="https://..." style="margin-top:8px">
@@ -597,7 +608,7 @@ nav.tabs button[aria-selected="true"]{background:var(--grad); color:#fff; box-sh
   var TIPOS = {limpeza:'Limpeza', tonico:'Tônico', esfoliante:'Esfoliante', serum:'Sérum', contorno:'Contorno dos olhos', hidratante:'Hidratante', protetor:'Protetor solar', mascara:'Máscara'};
   var ORDEM = Object.keys(TIPOS);
   var PELES = {oleosa:'Oleosa', seca:'Seca', mista:'Mista', normal:'Normal', sensivel:'Sensível'};
-  var MOMENTOS = {manha:'Manhã', noite:'Noite', ambos:'Manhã e noite'};
+  var MOMENTOS = {manha:'Manhã', noite:'Noite'};
   var PREOCUPACOES = {oleosidade:'Oleosidade', poros:'Poros visíveis', cravos:'Cravos', ressecamento:'Ressecamento', sensibilidade:'Sensibilidade', manchas:'Manchas'};
   var FASES = {
     menstrual:{nome:'Menstruação', desc:'Os hormônios estão em seus níveis mais baixos. A energia pode ser menor.', pele:'A pele tende a ficar mais sensível e ressecada. Priorize hidratação e evite esfoliar com força.'},
@@ -643,23 +654,34 @@ nav.tabs button[aria-selected="true"]{background:var(--grad); color:#fff; box-sh
     sensibilidade:{itens:['Nenhuma','Leve','Forte'], nome:'sensibilidade'}
   };
   var CAMPOS = Object.keys(OPCOES);
+  var FREQ_TXT = {diario:'Todos os dias', '3x':'3x por semana', '2x':'2x por semana', '1x':'1x por semana'};
+  var FREQ_LONGO = {diario:'Uso diário.', '3x':'Uso 3 vezes por semana, em dias alternados.', '2x':'Uso 2 vezes por semana, em dias espaçados.', '1x':'Uso 1 vez por semana.'};
+  var CANDIDATOS = {
+    '3x': [[0,2,4],[1,3,5],[0,3,5],[2,4,6]],
+    '2x': [[0,3],[1,4],[2,5],[0,4],[1,5],[2,6]],
+    '1x': [[6],[5],[2],[3],[1],[4],[0]]
+  };
 
   var S = carregar();
   var ui = {view:'hoje', mes:null, guiaFiltros:null, editandoCiclo:false, fotoPendente:null};
 
   function carregar(){
-    try{
-      var d = JSON.parse(localStorage.getItem(KEY));
-      if(d && d.produtos){ d.registros = d.registros || {}; return d; }
-    }catch(e){}
-    return {produtos: EXEMPLOS(), checks:{}, registros:{}, perfil:null, ciclo:null, pele:'mista'};
+    var d = null;
+    try{ d = JSON.parse(localStorage.getItem(KEY)); }catch(e){}
+    if(!d || !d.produtos){
+      d = {produtos: EXEMPLOS(), checks:{}, registros:{}, perfil:null, ciclo:null, pele:'mista'};
+    }
+    d.registros = d.registros || {};
+    migrar(d);
+    return d;
   }
   function EXEMPLOS(){
     return [
-      {id:'ex1', exemplo:true, marca:'', nome:'Gel de limpeza suave', ativos:'', tipo:'limpeza', momento:'ambos', peles:['normal','oleosa','mista'], como:'1. Aplique com água morna.\n2. Massageie por 30 segundos.\n3. Enxágue bem.'},
+      {id:'ex1', exemplo:true, marca:'', nome:'Gel de limpeza suave', ativos:'', tipo:'limpeza', momento:'noite', peles:['normal','oleosa','mista'], como:'1. Aplique com água morna.\n2. Massageie por 30 segundos.\n3. Enxágue bem.'},
       {id:'ex2', exemplo:true, marca:'', nome:'Sérum de vitamina C', ativos:'vitamina C', tipo:'serum', momento:'manha', peles:['normal','mista','seca'], como:'1. Depois de limpar, use 2 a 3 gotas.\n2. Espalhe com as mãos.\n3. Espere secar antes do hidratante.'},
-      {id:'ex3', exemplo:true, marca:'', nome:'Hidratante leve em gel', ativos:'', tipo:'hidratante', momento:'ambos', peles:['oleosa','mista'], como:'1. Aplique uma camada fina no rosto ainda levemente úmido.'},
-      {id:'ex4', exemplo:true, marca:'', nome:'Protetor solar FPS 50', ativos:'', tipo:'protetor', momento:'manha', peles:['oleosa','seca','mista','normal','sensivel'], como:'1. Use como última etapa da manhã.\n2. Reaplique a cada 2 horas se estiver ao sol.'}
+      {id:'ex3', exemplo:true, marca:'', nome:'Hidratante leve em gel', ativos:'', tipo:'hidratante', momento:'noite', peles:['oleosa','mista'], como:'1. Aplique uma camada fina no rosto ainda levemente úmido.'},
+      {id:'ex4', exemplo:true, marca:'', nome:'Protetor solar FPS 50', ativos:'', tipo:'protetor', momento:'manha', peles:['oleosa','seca','mista','normal','sensivel'], como:'1. Use como última etapa da manhã.\n2. Reaplique a cada 2 horas se estiver ao sol.'},
+      {id:'ex5', exemplo:true, marca:'', nome:'Esfoliante suave', ativos:'ácido lático', tipo:'esfoliante', momento:'noite', peles:['normal','seca','mista'], como:'1. Use à noite, em rosto limpo e seco.\n2. Aplique uma camada fina.\n3. Não use no mesmo dia que retinol.'}
     ];
   }
   function salvar(){
@@ -699,13 +721,87 @@ nav.tabs button[aria-selected="true"]{background:var(--grad); color:#fff; box-sh
   }
 
   /* Rotina */
+  function norm(s){ return String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,''); }
+
+  function sugerirFreq(p){
+    var txt = norm((p.ativos||'') + ' ' + (p.nome||''));
+    var forte = /\b(retinol|retinal|retinoico|glicolico|latico|salicilico|bha|aha|mandelico|benzoil|peroxido)\b/.test(txt) || p.tipo === 'esfoliante';
+    if(p.tipo === 'protetor') return {freq:'diario', motivo:''};
+    if(p.tipo === 'mascara') return {freq:'1x', motivo:'Máscara costuma ser usada 1 vez por semana.'};
+    if(forte) return {freq:'2x', motivo:'Tem ativo que pode irritar, então começar 2 vezes por semana é mais seguro.'};
+    return {freq:'diario', motivo:''};
+  }
+
+  function migrar(d){
+    (d.produtos || []).forEach(function(p){
+      if(p.momento === 'ambos' || !MOMENTOS[p.momento]) p.momento = (p.tipo === 'protetor' || p.tipo === 'serum') ? 'manha' : 'noite';
+      if(!p.freq){ var s = sugerirFreq(p); p.freq = s.freq; p.motivo = s.motivo; }
+      if(!p.peles) p.peles = [];
+    });
+  }
+
+  function escolherFreq(){
+    var v = document.getElementById('f-freq').value;
+    if(v !== 'auto') return {freq:v, motivo:''};
+    return sugerirFreq({
+      tipo: document.getElementById('f-tipo').value,
+      nome: document.getElementById('f-nome').value,
+      ativos: document.getElementById('f-ativos').value
+    });
+  }
+
+  function diaIdx(d){ return (d.getDay() + 6) % 7; } // 0 = segunda
+
+  function planoSemanal(){
+    var dias = [];
+    for(var i = 0; i < 7; i++) dias.push({manha:[], noite:[]});
+    var diarios = [], periodicos = [];
+    S.produtos.forEach(function(p){ (p.freq === 'diario' || !CANDIDATOS[p.freq] ? diarios : periodicos).push(p); });
+    diarios.forEach(function(p){
+      for(var i = 0; i < 7; i++) dias[i][p.momento].push(p);
+    });
+    periodicos.forEach(function(p){
+      var opcoes = CANDIDATOS[p.freq];
+      var escolhido = null;
+      for(var c = 0; c < opcoes.length && !escolhido; c++){
+        var livre = opcoes[c].every(function(d){
+          return !dias[d][p.momento].some(function(q){ return q.freq !== 'diario'; });
+        });
+        if(livre) escolhido = opcoes[c];
+      }
+      (escolhido || opcoes[0]).forEach(function(d){ dias[d][p.momento].push(p); });
+    });
+    dias.forEach(function(d){
+      ['manha','noite'].forEach(function(t){
+        d[t].sort(function(a, b){ return ORDEM.indexOf(a.tipo) - ORDEM.indexOf(b.tipo); });
+      });
+    });
+    return dias;
+  }
+
   function passos(turno){
-    return S.produtos
-      .filter(function(p){
-        if(turno === 'noite' && p.tipo === 'protetor') return false;
-        return p.momento === turno || p.momento === 'ambos';
-      })
-      .sort(function(a,b){ return ORDEM.indexOf(a.tipo) - ORDEM.indexOf(b.tipo); });
+    return planoSemanal()[diaIdx(hojeDate())][turno];
+  }
+
+  function renderSemana(){
+    var box = document.getElementById('semana');
+    if(!box) return;
+    if(S.produtos.length === 0){
+      box.innerHTML = '<p class="kicker">Rotina da semana</p><p class="empty">Cadastre produtos para ver sua rotina da semana.</p>';
+      return;
+    }
+    var nomes = ['Segunda','Terça','Quarta','Quinta','Sexta','Sábado','Domingo'];
+    var plano = planoSemanal();
+    var listar = function(arr){
+      return arr.length ? arr.map(function(p){ return esc(p.nome); }).join(', ') : '<span class="muted">Nada</span>';
+    };
+    box.innerHTML = '<p class="kicker">Rotina da semana</p>' +
+      '<h2 style="margin-bottom:6px">Como ficam seus produtos</h2>' +
+      '<p class="muted" style="margin-bottom:12px">Cada produto aparece uma vez por dia, no horário indicado. Os mais fortes ficam espaçados para não irritar a pele.</p>' +
+      plano.map(function(d, i){
+        return '<div class="fase-linha"><div class="det"><strong>' + nomes[i] + '</strong><br>' +
+          'Manhã: ' + listar(d.manha) + '<br>Noite: ' + listar(d.noite) + '</div></div>';
+      }).join('');
   }
 
   function renderHoje(){
@@ -738,7 +834,7 @@ nav.tabs button[aria-selected="true"]{background:var(--grad); color:#fff; box-sh
         li.innerHTML =
           '<input type="checkbox" id="chk-' + turno + '-' + esc(p.id) + '" data-turno="' + turno + '" data-id="' + esc(p.id) + '"' + (marcado ? ' checked' : '') + '>' +
           '<label for="chk-' + turno + '-' + esc(p.id) + '">' +
-            '<div class="tipo">' + esc(TIPOS[p.tipo] || p.tipo) + '</div>' +
+            '<div class="tipo">' + esc(TIPOS[p.tipo] || p.tipo) + (p.freq && p.freq !== 'diario' ? ' · ' + FREQ_TXT[p.freq] : '') + '</div>' +
             '<div class="nome">' + esc(nomeCompleto(p)) + '</div>' +
             (p.como ? '<div class="como">' + esc(p.como.split('\n')[0]) + '</div>' : '') +
           '</label>';
@@ -1015,6 +1111,7 @@ nav.tabs button[aria-selected="true"]{background:var(--grad); color:#fff; box-sh
   }
 
   function renderProdutos(){
+    renderSemana();
     var lista = document.getElementById('lista-produtos');
     var ordenados = S.produtos.slice().sort(function(a,b){ return ORDEM.indexOf(a.tipo) - ORDEM.indexOf(b.tipo); });
     document.getElementById('vazio-produtos').hidden = ordenados.length > 0;
@@ -1028,11 +1125,12 @@ nav.tabs button[aria-selected="true"]{background:var(--grad); color:#fff; box-sh
           (p.marca ? '<span class="marca">' + esc(p.marca) + '</span><br>' : '') +
           '<strong>' + esc(p.nome) + '</strong>' + (p.exemplo ? '<span class="exemplo">exemplo</span>' : '') +
           '<div class="muted">' + esc(TIPOS[p.tipo] || p.tipo) + (p.ativos ? ' · ' + esc(p.ativos) : '') + '</div></span>' +
-          '<span class="meta">' + esc(MOMENTOS[p.momento]) + '</span></summary>' +
+          '<span class="meta">' + esc(MOMENTOS[p.momento]) + ' · ' + esc(FREQ_TXT[p.freq] || '') + '</span></summary>' +
         '<div class="detalhe">' +
           (p.link ? '<div style="margin-bottom:14px"><a class="btn suave pequeno" href="' + esc(p.link) + '" target="_blank" rel="noopener sponsored">Ver onde comprar</a><p class="muted" style="font-size:12px; margin:8px 0 0">Se você comprar por este link, o app pode receber uma comissão, sem custo extra para você.</p></div>' : '') +
           (p.foto ? '<img src="' + p.foto + '" alt="Foto de ' + esc(p.nome) + '" style="width:100%; border-radius:18px; margin-bottom:14px; display:block">' : '') +
           (combina ? '' : '<p class="aviso">Pode não ser o ideal para pele ' + esc(PELES[S.pele].toLowerCase()) + '.</p>') +
+          '<p class="muted" style="margin-bottom:12px">' + esc(FREQ_LONGO[p.freq] || '') + (p.motivo ? ' ' + esc(p.motivo) : '') + '</p>' +
           '<p><strong>Como usar</strong></p>' +
           '<div class="como-box">' + esc(p.como || 'Sem instruções cadastradas. Edite o produto colando o passo a passo da marca.') + '</div>' +
           '<p style="margin-top:14px"><strong>Pele ideal</strong></p>' +
@@ -1091,7 +1189,7 @@ nav.tabs button[aria-selected="true"]{background:var(--grad); color:#fff; box-sh
     if(pre){
       if(pre.tipo) document.getElementById('f-tipo').value = pre.tipo;
       if(pre.nome) document.getElementById('f-nome').value = pre.nome;
-      if(pre.momento) document.getElementById('f-momento').value = pre.momento;
+      if(pre.momento) document.getElementById('f-momento').value = pre.momento === 'ambos' ? 'noite' : pre.momento;
       if(pre.tipo === 'protetor') document.getElementById('f-momento').value = 'manha';
       if(S.perfil) document.querySelectorAll('input[name="peles"]').forEach(function(i){
         i.checked = (i.value === S.perfil.pele);
@@ -1153,7 +1251,9 @@ nav.tabs button[aria-selected="true"]{background:var(--grad); color:#fff; box-sh
     var erro = document.getElementById('f-erro');
     if(!nome || peles.length === 0){ erro.hidden = false; return; }
     erro.hidden = true;
+    var fqSel = escolherFreq();
     S.produtos.push({
+      freq: fqSel.freq, motivo: fqSel.motivo,
       id: 'p' + Date.now(),
       marca: document.getElementById('f-marca').value.trim(),
       nome: nome,
@@ -1438,6 +1538,7 @@ nav.tabs button[aria-selected="true"]{background:var(--grad); color:#fff; box-sh
 
   /* Início */
   prepararForm();
+  document.getElementById('f-tipo').addEventListener('change', function(e){ document.getElementById('f-momento').value = (e.target.value === 'protetor' || e.target.value === 'serum') ? 'manha' : 'noite'; });
   renderPeleSelect();
   if(S.ciclo) preencherCicloForm();
   renderHoje();
